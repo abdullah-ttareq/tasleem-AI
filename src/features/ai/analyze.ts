@@ -34,6 +34,9 @@ Absolute rules:
 - Write every localized field in BOTH Arabic ("ar") and English ("en").
   Arabic must be natural Arabic, not transliteration.
 - Client-facing wording must avoid jargon. Technician wording may be technical.
+- NEVER write an environment variable name (anything like API_KEY or
+  SERVICE_ROLE_KEY) in a section whose audience is "client" or "both".
+  Variable names belong only in sections with audience "technician".
 - Never assign or mention a readiness score. Scoring is not your task.
 
 Respond with a single JSON object with exactly these keys:

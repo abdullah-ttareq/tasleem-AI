@@ -26,10 +26,12 @@ const BASE = process.argv.includes('--base')
   : 'http://localhost:3400'
 const HEADED = process.argv.includes('--headed')
 
-const SELLER = 'majed.tasleem.demo@outlook.com'
-const CLIENT = 'noura.tasleem.demo@outlook.com'
-const TECH = 'fahad.tasleem.demo@outlook.com'
-const PASSWORD = 'Tasleem-Demo-2026!'
+// Overridable so a run against production uses its own throwaway
+// accounts rather than the local demo ones.
+const SELLER = process.env.E2E_SELLER ?? 'majed.tasleem.demo@outlook.com'
+const CLIENT = process.env.E2E_CLIENT ?? 'noura.tasleem.demo@outlook.com'
+const TECH = process.env.E2E_TECH ?? 'fahad.tasleem.demo@outlook.com'
+const PASSWORD = process.env.E2E_PASSWORD ?? 'Tasleem-Demo-2026!'
 
 const admin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -291,10 +293,22 @@ async function run() {
   check('client invite link produced', clientLink?.includes('/invite/TSL-'), clientLink)
 
   await seller.locator('button', { hasText: 'دعوة الفني' }).first().click()
-  await seller.waitForTimeout(3000)
+  // Wait for the panel to show a DIFFERENT link. A fixed pause raced with
+  // production latency and handed the technician the client's already
+  // accepted code, which then failed as used_by_other.
+  await seller
+    .waitForFunction(
+      (previous) => {
+        const codes = [...document.querySelectorAll('code')].map((c) => c.textContent ?? '')
+        return codes.some((c) => c.includes('/invite/') && c.trim() !== previous.trim())
+      },
+      clientLink,
+      { timeout: 30_000 },
+    )
+    .catch(() => {})
   const links = await seller.locator('code').filter({ hasText: '/invite/' }).allTextContents()
-  const techLink = links.find((l) => l !== clientLink) ?? links[0]
-  check('technician invite link produced', Boolean(techLink), links.join(' | '))
+  const techLink = links.find((l) => l.trim() !== clientLink.trim())
+  check('technician invite link produced', Boolean(techLink) && techLink.trim() !== clientLink.trim(), links.join(' | '))
 
   const { data: invites } = await admin.from('invites').select('*').eq('project_id', projectId)
   check('invites stored as hashes only',

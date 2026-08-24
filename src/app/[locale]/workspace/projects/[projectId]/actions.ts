@@ -545,13 +545,24 @@ export async function runAnalysis(projectId: string, localeRaw: string): Promise
       )
     }
 
+    // Env var names are technical detail. The model writes them into
+    // free prose, where no RLS policy can catch them, so any section that
+    // mentions one is forced to the technician audience regardless of
+    // what the model asked for.
+    const mentionsEnvName = (text: string) =>
+      /[A-Z][A-Z0-9]*(?:_[A-Z0-9]+){1,}/.test(text)
+
     for (const [index, section] of analysis.sections.entries()) {
+      const technical =
+        mentionsEnvName(section.body.ar) || mentionsEnvName(section.body.en)
+      const audience = technical ? ('technician' as const) : section.audience
+
       await supabase.from('documents').upsert(
         {
           project_id: projectId,
           scan_id: scan.id,
           section_key: section.sectionKey,
-          audience: section.audience,
+          audience,
           title_i18n: assertLocalized(section.title),
           body_i18n: assertLocalized(section.body),
           status: 'needs_review' as const,

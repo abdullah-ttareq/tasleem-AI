@@ -34,3 +34,6 @@ next-env.d.ts
 .vercel
 .vscode/
 .idea/
+
+# verification artefacts
+/test-results/

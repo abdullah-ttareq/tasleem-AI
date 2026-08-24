@@ -70,7 +70,20 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   })
 
   if (error) {
-    return { error: error.message.toLowerCase().includes('already') ? 'email_taken' : 'signup_failed' }
+    // Map the causes a user can actually act on. Anything else stays
+    // generic, because upstream messages can leak internals.
+    const message = error.message.toLowerCase()
+    if (message.includes('already') || message.includes('registered')) {
+      return { error: 'email_taken' }
+    }
+    if (message.includes('invalid') && message.includes('email')) {
+      return { error: 'email_rejected' }
+    }
+    if (message.includes('rate limit') || error.status === 429) {
+      return { error: 'rate_limited' }
+    }
+    if (message.includes('password')) return { error: 'password_weak' }
+    return { error: 'signup_failed' }
   }
 
   // When email confirmation is enabled Supabase returns no session.
@@ -94,9 +107,15 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
 
   const { error } = await supabase.auth.signInWithPassword({ email, password })
 
-  // Deliberately one message for both wrong-password and unknown-account:
-  // distinguishing them tells an attacker which emails are registered.
-  if (error) return { error: 'invalid_credentials' }
+  if (error) {
+    // An unconfirmed account is a state the user can fix, so it gets its
+    // own message. Wrong password and unknown account deliberately share
+    // one: distinguishing them tells an attacker which emails exist.
+    if (error.message.toLowerCase().includes('confirm')) {
+      return { error: 'email_not_confirmed' }
+    }
+    return { error: 'invalid_credentials' }
+  }
 
   revalidatePath('/', 'layout')
 

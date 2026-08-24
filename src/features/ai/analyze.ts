@@ -46,10 +46,14 @@ Respond with a single JSON object with exactly these keys:
 
 Ask questions ONLY about things the code cannot reveal: who owns an account,
 what the monthly spend is, who restores backups, when support ends, who renews
-the domain. At most 6 questions.
+the domain. At most 4 questions.
 
-Write 4 to 8 handover document sections covering what was built, how to run it,
-how it deploys, what it costs, and what is missing.`
+Write exactly 4 handover document sections covering what was built, how to run
+it, how it deploys, and what is missing. Keep each body under 70 words per
+language: this is a summary for a reader, not a manual.
+
+Keep the whole response compact. A response that runs long is refused by the
+provider and the user sees nothing at all.`
 
 /** A compact, filtered view of the facts. This is all the model ever sees. */
 export function buildFactsBlock(facts: ScanFacts, maxChars: number): string {

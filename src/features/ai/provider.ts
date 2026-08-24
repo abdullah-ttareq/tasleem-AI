@@ -62,24 +62,44 @@ async function callGroq(messages: ChatMessage[], attempt: number): Promise<strin
         model: serverEnv.groqModel,
         messages,
         temperature: 0.2,
-        max_tokens: 4000,
+        // max_tokens is RESERVED against the tokens-per-minute quota, not
+        // just spent. On Groq's free tier (8000 TPM) an over-generous
+        // ceiling gets the request rejected with 413 before it runs.
+        // Leave room for the prompt.
+        max_tokens: aiLimits.maxOutputTokens,
         response_format: { type: 'json_object' },
       }),
       signal: controller.signal,
     })
 
-    if (response.status === 429) {
-      const retryAfter = parseRetryAfter(response.headers.get('retry-after'))
-      throw new AiError(
-        'rate_limited',
-        'Groq rate limit reached',
-        retryAfter ?? 2 ** attempt,
-      )
-    }
-
     if (!response.ok) {
-      // Never include the body verbatim in the thrown message: upstream
-      // errors can echo request content back at us.
+      // Read only the machine-readable code. The message field can echo
+      // request content, so it never reaches a log or a user.
+      let upstreamCode = ''
+      try {
+        const body: unknown = await response.clone().json()
+        const code = (body as { error?: { code?: unknown } })?.error?.code
+        if (typeof code === 'string') upstreamCode = code
+      } catch {
+        // Non-JSON error body; the status alone will have to do.
+      }
+
+      // 413 with rate_limit_exceeded is a quota refusal, not a bad
+      // request: the payload was fine, the minute was full.
+      const isQuota =
+        response.status === 429 ||
+        upstreamCode === 'rate_limit_exceeded' ||
+        upstreamCode === 'tokens'
+
+      if (isQuota) {
+        const retryAfter = parseRetryAfter(response.headers.get('retry-after'))
+        throw new AiError('rate_limited', 'Groq quota reached', retryAfter ?? 2 ** attempt)
+      }
+
+      if (upstreamCode === 'json_validate_failed') {
+        throw new AiError('invalid_response', 'Model could not produce valid JSON')
+      }
+
       throw new AiError('upstream', `Groq responded with ${response.status}`)
     }
 

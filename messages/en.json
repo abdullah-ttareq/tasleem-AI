@@ -100,7 +100,11 @@
       "invalid_credentials": "Email or password is incorrect.",
       "email_taken": "That email is already registered.",
       "signup_failed": "Could not create the account. Please try again.",
-      "invalid_input": "Please check the details you entered."
+      "invalid_input": "Please check the details you entered.",
+      "email_rejected": "The authentication provider rejected that email. Use a real address.",
+      "rate_limited": "Too many attempts. Wait a few minutes and try again.",
+      "password_weak": "That password is too weak. Choose a longer one.",
+      "email_not_confirmed": "Your account is not confirmed yet. Open the link in your inbox."
     }
   },
   "nav": {
@@ -310,7 +314,9 @@
       "env": "Environment variables",
       "ask": "Ask your project"
     },
-    "noAccess": "You do not have access to this project."
+    "noAccess": "You do not have access to this project.",
+    "noCostsTitle": "Running cost not recorded yet",
+    "noCostsBody": "A scan finds the services but cannot know their prices. The project owner records the cost."
   },
   "invite": {
     "title": "Project handover invite",

@@ -64,10 +64,10 @@ export default async function ClientPortal({
 
   if (!project) notFound()
 
-  const monthly = (ledger ?? []).reduce(
-    (sum, row) => sum + Number(row.cost_monthly ?? 0),
-    0,
+  const withCost = (ledger ?? []).filter(
+    (row) => row.cost_monthly !== null || row.cost_label !== null,
   )
+  const monthly = withCost.reduce((sum, row) => sum + Number(row.cost_monthly ?? 0), 0)
 
   const byKey = new Map((checklist ?? []).map((item) => [item.item_key, item]))
 
@@ -101,12 +101,16 @@ export default async function ClientPortal({
           {t('monthlyCost')}
         </h2>
         <Card className="overflow-hidden">
-          {(ledger?.length ?? 0) === 0 ? (
-            <EmptyState title={t('accounts')} />
+          {/* A scan cannot discover what a subscription costs — only the
+              seller knows. Listing service names beside blank prices
+              would look like a broken feature, so say plainly that the
+              cost is not recorded yet. */}
+          {withCost.length === 0 ? (
+            <EmptyState title={t('noCostsTitle')} body={t('noCostsBody')} />
           ) : (
             <>
               <ul>
-                {ledger?.map((row) => (
+                {withCost.map((row) => (
                   <li
                     key={row.id}
                     className="flex flex-wrap items-center gap-4 border-b border-tas-border-row px-5 py-4 last:border-b-0"
@@ -114,11 +118,9 @@ export default async function ClientPortal({
                     <span className="min-w-[180px] flex-1 text-[15px] font-medium text-tas-ink">
                       {row.name}
                     </span>
-                    {row.cost_label && (
-                      <span className="font-mono text-sm text-tas-text-2" dir="ltr">
-                        {row.cost_label}
-                      </span>
-                    )}
+                    <span className="font-mono text-sm text-tas-text-2" dir="ltr">
+                      {row.cost_label ?? `${Number(row.cost_monthly).toFixed(2)} ${row.currency}`}
+                    </span>
                   </li>
                 ))}
               </ul>

@@ -103,6 +103,16 @@ export const aiLimits = {
   get maxInputChars() {
     return readServerInt('AI_MAX_INPUT_CHARS', 24_000)
   },
+  /**
+   * Output ceiling for one request.
+   *
+   * Providers reserve this against a tokens-per-minute quota rather than
+   * charging only what is used, so it must fit the tier. The default
+   * leaves headroom under an 8000 TPM allowance.
+   */
+  get maxOutputTokens() {
+    return readServerInt('AI_MAX_OUTPUT_TOKENS', 5_000)
+  },
 }
 
 export function hasSupabaseConfig(): boolean {

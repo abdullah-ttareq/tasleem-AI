@@ -146,15 +146,16 @@ create table if not exists public.open_questions (
   constraint answer_is_attributed check (
     status <> 'answered' or
     (answer is not null and answered_by is not null and answered_at is not null)
-  )
+  ),
+
+  -- A plain constraint, not a partial index: ON CONFLICT through
+  -- PostgREST cannot supply an index predicate. Rows with a null
+  -- question_key (escalations) never conflict with each other.
+  constraint open_questions_key_unique unique (project_id, question_key)
 );
 
 create index if not exists open_questions_project_idx
   on public.open_questions (project_id, status);
-create unique index if not exists open_questions_key_idx
-  on public.open_questions (project_id, question_key)
-  where question_key is not null;
-
 -- ── AI usage, for per-user daily limits ─────────────────────
 
 create table if not exists public.ai_usage (

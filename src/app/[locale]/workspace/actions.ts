@@ -105,6 +105,16 @@ export async function createProject(
 
   if (error || !data) return { error: 'save_failed' }
 
+  // Seed the handover checklist. Without these rows the client portal
+  // would render an approval section the client cannot act on.
+  await supabase.from('checklist_items').insert(
+    (['docs', 'cost', 'accounts', 'backup', 'support'] as const).map((key, index) => ({
+      project_id: data.id,
+      item_key: key,
+      sort_order: index,
+    })),
+  )
+
   revalidatePath(`/${parsed.data.locale}/workspace`, 'layout')
   redirect(`/${parsed.data.locale}/workspace/projects/${data.id}`)
 }

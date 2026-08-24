@@ -1,6 +1,15 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import { FileSearch, KeyRound, Laptop, ScrollText, ShieldCheck, Sigma } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  FileSearch,
+  KeyRound,
+  Laptop,
+  ScrollText,
+  ShieldCheck,
+  Sigma,
+} from 'lucide-react'
 import { Card } from '@/components/ui'
 import { PageHeader } from '@/components/layout'
 import { Link } from '@/i18n/routing'
@@ -25,13 +34,17 @@ export default async function LandingPage({
 
   setRequestLocale(locale)
   const t = await getTranslations('landing')
+  const tAuth = await getTranslations('auth')
+
+  // The forward arrow points the way the script runs.
+  const Forward = locale === 'ar' ? ArrowLeft : ArrowRight
 
   const steps = ['step1', 'step2', 'step3', 'step4'] as const
   const promises = Object.keys(promiseIcons) as PromiseKey[]
 
   return (
     <div className="min-h-screen bg-tas-bg">
-      <PageHeader />
+      <PageHeader auth />
 
       <main id="content" className="mx-auto max-w-[1040px] px-4 py-10 tas-mobile:px-8 tas-mobile:py-14">
         <section className="animate-tas-in">
@@ -42,10 +55,20 @@ export default async function LandingPage({
             {t('lead')}
           </p>
 
-          {/* Sign-up lands in phase 1. Until it exists there is no CTA here —
-              a button that does nothing is worse than no button.
-              See docs/build-plan.md rule 2. */}
           <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              href="/signup"
+              className="inline-flex h-[50px] items-center gap-2 rounded-tas-lg bg-tas-primary px-6 text-[15px] font-semibold text-white no-underline transition-colors hover:bg-tas-primary-hover hover:no-underline"
+            >
+              <span>{t('ctaPrimary')}</span>
+              <Forward size={17} aria-hidden />
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex h-[50px] items-center gap-2 rounded-tas-lg border border-tas-border bg-tas-surface px-5 text-sm text-tas-ink no-underline transition-colors hover:border-tas-ink hover:no-underline"
+            >
+              {tAuth('signIn')}
+            </Link>
             <Link
               href="/privacy"
               className="inline-flex h-[50px] items-center gap-2 rounded-tas-lg border border-tas-border bg-tas-surface px-5 text-sm text-tas-ink no-underline transition-colors hover:border-tas-ink hover:no-underline"

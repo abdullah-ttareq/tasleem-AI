@@ -33,7 +33,7 @@ export default async function PrivacyPage({
 
   return (
     <div className="min-h-screen bg-tas-bg">
-      <PageHeader />
+      <PageHeader auth />
 
       <main
         id="content"

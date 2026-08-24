@@ -431,6 +431,27 @@ export async function runAnalysis(projectId: string, localeRaw: string): Promise
     .limit(200)
     .returns<{ path: string | null; content: string; line_start: number; line_end: number }[]>()
 
+  // The deployment and documentation facts were stored with the scan.
+  // Passing empty objects here would hide half the project from the model.
+  const stored = (scan.facts ?? {}) as {
+    deployment?: Partial<{
+      hasDockerfile: boolean
+      hasCompose: boolean
+      hasVercelConfig: boolean
+      hasCi: boolean
+      hasBackupSignal: boolean
+      hasMigrations: boolean
+      platforms: string[]
+      runCommands: string[]
+    }>
+    documentation?: Partial<{
+      readmeWords: number
+      sectionsFound: string[]
+      docFileCount: number
+      hasLicense: boolean
+    }>
+  }
+
   try {
     const report = await analyzeScan({
       manifest: {
@@ -465,24 +486,24 @@ export async function runAnalysis(projectId: string, localeRaw: string): Promise
         filePath: route.file_path ?? '',
       })),
       deployment: {
-        hasDockerfile: false,
-        hasCompose: false,
-        hasVercelConfig: false,
-        hasCi: false,
-        hasBackupSignal: false,
-        hasMigrations: false,
-        platforms: [],
-        runCommands: [],
+        hasDockerfile: stored.deployment?.hasDockerfile ?? false,
+        hasCompose: stored.deployment?.hasCompose ?? false,
+        hasVercelConfig: stored.deployment?.hasVercelConfig ?? false,
+        hasCi: stored.deployment?.hasCi ?? false,
+        hasBackupSignal: stored.deployment?.hasBackupSignal ?? false,
+        hasMigrations: stored.deployment?.hasMigrations ?? false,
+        platforms: stored.deployment?.platforms ?? [],
+        runCommands: stored.deployment?.runCommands ?? [],
         notes: [],
       },
       documentation: {
         readmePath: null,
         readmeExcerpt: null,
-        readmeWords: 0,
+        readmeWords: stored.documentation?.readmeWords ?? 0,
         docFiles: [],
-        hasLicense: false,
+        hasLicense: stored.documentation?.hasLicense ?? false,
         hasContributing: false,
-        sectionsFound: [],
+        sectionsFound: stored.documentation?.sectionsFound ?? [],
       },
       counters: {
         entriesSeen: 0,

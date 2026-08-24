@@ -1,0 +1,252 @@
+@import 'tailwindcss';
+
+/* ============================================================
+   Tasleem AI — design system
+   Every value here is extracted verbatim from
+   design-reference/Tasleem AI v2.dc.html.
+   Components must never hard-code a colour, font or radius.
+   ============================================================ */
+
+@theme {
+  /* ── Colours ─────────────────────────────────────────────── */
+  --color-tas-bg: #f2efe8;
+  --color-tas-surface: #faf9f5;
+  --color-tas-raised: #ffffff;
+
+  --color-tas-ink: #171717;
+  --color-tas-ink-2: #262626;
+  --color-tas-text-2: #4a4a47;
+  --color-tas-muted: #70706c;
+  --color-tas-muted-2: #8a8a85;
+
+  --color-tas-border: #d5d0c6;
+  --color-tas-border-soft: #e2ded4;
+  --color-tas-border-row: #e8e4da;
+  --color-tas-border-strong: #b5b0a4;
+
+  --color-tas-primary: #6e2633;
+  --color-tas-primary-hover: #541c27;
+
+  --color-tas-ok: #557467;
+  --color-tas-ok-hover: #46604f;
+  --color-tas-warn: #a47a32;
+  --color-tas-bad: #a84242;
+
+  --color-tas-on-dark: #edeae2;
+  --color-tas-on-dark-2: #a3a099;
+  --color-tas-on-dark-3: #cfc9be;
+  --color-tas-gold: #d3b583;
+  --color-tas-sage: #93afa1;
+
+  /* ── Typography ──────────────────────────────────────────── */
+  /* --tas-head / --tas-body flip with dir; see the :root blocks below. */
+  --font-head: var(--tas-head);
+  --font-body: var(--tas-body);
+  --font-mono: var(--font-plex-mono), 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* ── Radii ───────────────────────────────────────────────── */
+  --radius-tas-sm: 5px;
+  --radius-tas-md: 6px;
+  --radius-tas-lg: 8px;
+
+  /* ── Breakpoints (from the reference's JS width checks) ──── */
+  --breakpoint-tas-mobile: 760px;
+  --breakpoint-tas-narrow: 1100px;
+  --breakpoint-tas-search: 1180px;
+  --breakpoint-tas-wide: 1440px;
+
+  /* ── Named animations ────────────────────────────────────── */
+  --animate-tas-in: tas-in 0.16s ease;
+  --animate-tas-slide: tas-slide 0.16s ease;
+  --animate-tas-scan: tas-scan 2.6s linear infinite;
+  --animate-tas-draw: tas-draw 1.1s ease forwards;
+  --animate-tas-stamp: tas-stamp 0.3s ease forwards;
+  --animate-tas-pulse: tas-pulse 1.8s ease-in-out infinite;
+  --animate-tas-dash: tas-dash 1s linear infinite;
+  --animate-tas-blink: tas-blink 1.2s step-end infinite;
+}
+
+/* ============================================================
+   Direction-aware font families
+   Arabic and Latin use different faces; the token flips, not
+   the component.
+   ============================================================ */
+:root {
+  --tas-head: var(--font-plex-arabic), 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --tas-body: var(--font-plex-arabic), 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+[dir='ltr'] {
+  --tas-head: var(--font-plex-sans), 'IBM Plex Sans', system-ui, sans-serif;
+  --tas-body: var(--font-plex-sans), 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-tas-bg);
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--color-tas-ink);
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--color-tas-primary);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-tas-ink);
+    text-decoration: underline;
+  }
+
+  ::selection {
+    background: var(--color-tas-primary);
+    color: #fff;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+  }
+
+  /* Visible focus for keyboard users — the reference has none;
+     accessibility requires it. */
+  :focus-visible {
+    outline: 2px solid var(--color-tas-primary);
+    outline-offset: 2px;
+  }
+
+  /* Codes, paths and numbers stay latin-ordered in both locales. */
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+  }
+}
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+@utility tas-scroll {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--color-tas-border);
+    border-radius: 8px;
+  }
+}
+
+/* ============================================================
+   Keyframes — names carried over from the reference
+   ============================================================ */
+@keyframes tas-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tas-slide {
+  from {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes tas-scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(2000%);
+  }
+}
+
+@keyframes tas-draw {
+  from {
+    stroke-dashoffset: 300;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tas-stamp {
+  0% {
+    transform: scale(1.5) rotate(-12deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.95) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+}
+
+@keyframes tas-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.35;
+  }
+}
+
+@keyframes tas-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes tas-blink {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

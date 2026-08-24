@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next
+.next/
+out/
+build/
+dist/
+
+# testing
+coverage/
+
+# env — never commit real values
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# secrets and user data
+*.pem
+*.key
+*.p12
+uploads/
+tmp/
+
+# misc
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+.vscode/
+.idea/

@@ -189,7 +189,7 @@ async function run() {
   // The database must refuse anything that is not a bare identifier.
   const { error: smuggle } = await sellerDb.from('env_vars').insert({
     project_id: project.id, scan_id: scan.id,
-    name: 'STRIPE_SECRET_KEY=NEVERSTORE_ACTUALLY_SECRET',
+    name: 'STRIPE_SECRET_KEY=NEVER-STORE-THIS-SMUGGLED-VALUE',
     is_sensitive: true, is_public: false,
   })
   check('database refuses a smuggled secret value in the name column',

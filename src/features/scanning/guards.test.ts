@@ -151,9 +151,9 @@ describe('extractEnvNames — names only, never values', () => {
   const template = [
     '# Supabase',
     'NEXT_PUBLIC_SUPABASE_URL=https://abcdefg.supabase.co',
-    'SUPABASE_SERVICE_ROLE_KEY=NEVERSTORE_JWT.secret',
+    'SUPABASE_SERVICE_ROLE_KEY=NEVER-STORE-THIS-TOKEN-VALUE',
     '',
-    'export STRIPE_SECRET_KEY=NEVERSTORE_51H8xyzREALSECRET',
+    'export STRIPE_SECRET_KEY=NEVER-STORE-THIS-TEMPLATE-VALUE',
     'not a var line',
     'lowercase_ok=1',
   ].join('\n')
@@ -171,8 +171,8 @@ describe('extractEnvNames — names only, never values', () => {
 
   it('carries no value fragment anywhere in the result', () => {
     const serialized = JSON.stringify(found)
-    expect(serialized).not.toContain('sk_live')
-    expect(serialized).not.toContain('NEVERSTORE_JWT')
+    expect(serialized).not.toContain('NEVER-STORE')
+    expect(serialized).not.toContain('TOKEN-VALUE')
     expect(serialized).not.toContain('supabase.co')
     expect(serialized).not.toContain('=')
   })

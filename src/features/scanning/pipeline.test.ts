@@ -40,7 +40,7 @@ const project: ScanFile[] = [
     '.env.example',
     [
       'NEXT_PUBLIC_SUPABASE_URL=https://real-project.supabase.co',
-      'SUPABASE_SERVICE_ROLE_KEY=NEVERSTORE_JWT.LEAKED.value',
+      'SUPABASE_SERVICE_ROLE_KEY=NEVER-STORE-THIS-TOKEN-VALUE',
       'STRIPE_SECRET_KEY=NEVERSTORE_51RealSecretValue',
       'OPENAI_MODEL=gpt-4o-mini',
     ].join('\n'),

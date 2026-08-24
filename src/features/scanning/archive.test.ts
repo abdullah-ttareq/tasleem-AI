@@ -70,7 +70,7 @@ const realProject = {
     dependencies: { next: '14.2.3', '@supabase/supabase-js': '2.45.0', stripe: '16.2.0' },
   }),
   'noor-store/README.md': '# Noor\n## Installation\nnpm install\n## Deployment\nVercel.',
-  'noor-store/.env.example': 'NEXT_PUBLIC_SUPABASE_URL=https://x.supabase.co\nSTRIPE_SECRET_KEY=NEVERSTORE_REAL',
+  'noor-store/.env.example': 'NEXT_PUBLIC_SUPABASE_URL=https://x.supabase.co\nSTRIPE_SECRET_KEY=NEVER-STORE-THIS-VALUE',
   'noor-store/.env': 'STRIPE_SECRET_KEY=NEVERSTORE_ACTUALLY_LEAKED_SECRET',
   'noor-store/lib/db.ts': "import { createClient } from '@supabase/supabase-js'",
   'noor-store/app/api/checkout/route.ts':
@@ -123,7 +123,7 @@ describe('archive scan — a realistic project', () => {
   it('leaks no secret value into the facts', () => {
     const serialized = JSON.stringify(facts)
     expect(serialized).not.toContain('ACTUALLY_LEAKED_SECRET')
-    expect(serialized).not.toContain('NEVERSTORE_REAL')
+    expect(serialized).not.toContain('NEVER-STORE-THIS-VALUE')
   })
 
   it('feeds a readiness score that is not "ready"', () => {

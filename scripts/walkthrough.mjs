@@ -75,12 +75,12 @@ function buildProjectZip() {
     // Names only are read from this file.
     'noor-store/.env.example': strToU8([
       'NEXT_PUBLIC_SUPABASE_URL=https://realproject.supabase.co',
-      'SUPABASE_SERVICE_ROLE_KEY=NEVERSTORE_JWT.THIS_MUST_NEVER_BE_STORED',
-      'STRIPE_SECRET_KEY=NEVERSTORE_51ThisIsARealLookingSecret',
-      'RESEND_API_KEY=NEVERSTORE_ThisIsAlsoSecret',
+      'SUPABASE_SERVICE_ROLE_KEY=NEVER-STORE-THIS-TOKEN-VALUE',
+      'STRIPE_SECRET_KEY=NEVER-STORE-THIS-PAYMENT-VALUE',
+      'RESEND_API_KEY=NEVER-STORE-THIS-MAIL-VALUE',
     ].join('\n')),
     // Must never be opened at all.
-    'noor-store/.env': strToU8('STRIPE_SECRET_KEY=NEVERSTORE_ABSOLUTELY_LEAKED_VALUE'),
+    'noor-store/.env': strToU8('STRIPE_SECRET_KEY=NEVER-STORE-THIS-LEAKED-VALUE'),
     'noor-store/certs/server.pem': strToU8('-----BEGIN PRIVATE KEY-----\nLEAKEDKEY\n'),
     'noor-store/lib/supabase/server.ts': strToU8([
       "import { createServerClient } from '@supabase/ssr'",
@@ -195,9 +195,9 @@ async function run() {
   const everything = JSON.stringify([scanRow, services, envVars,
     (await admin.from('knowledge_chunks').select('*').eq('project_id', projectId)).data])
   check('NO secret value reached the database',
-    !everything.includes('ABSOLUTELY_LEAKED_VALUE') &&
-    !everything.includes('NEVERSTORE_51ThisIsARealLookingSecret') &&
-    !everything.includes('THIS_MUST_NEVER_BE_STORED') &&
+    !everything.includes('NEVER-STORE-THIS-LEAKED-VALUE') &&
+    !everything.includes('NEVER-STORE-THIS-PAYMENT-VALUE') &&
+    !everything.includes('NEVER-STORE-THIS-TOKEN-VALUE') &&
     !everything.includes('LEAKEDKEY'),
     'a secret value was found in stored data')
 
@@ -363,7 +363,7 @@ async function run() {
     techBody.includes('STRIPE_SECRET_KEY'), 'env var names missing for technician')
   check('technician sees service routes', techBody.includes('/api/checkout'))
   check('technician still sees no secret VALUES',
-    !techBody.includes('NEVERSTORE_51ThisIsARealLookingSecret'))
+    !techBody.includes('NEVER-STORE-THIS-PAYMENT-VALUE'))
 
   section('11. RAG with sources')
   const askInput = techPage.locator('#ask-input')
